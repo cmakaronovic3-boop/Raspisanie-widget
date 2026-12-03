@@ -26,29 +26,23 @@ jobs:
         with:
           packages: 'platform-tools'
 
-      - name: Find Android project
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract project
         run: |
-          echo "Repository files:"
-          ls -la
-          echo "Searching for Gradle project:"
-          find . -name gradlew -type f
+          unzip -o RaspisanieWidget_Android_Project.zip -d project
 
       - name: Build APK
         run: |
-          GRADLEW=$(find . -name gradlew -type f | head -n 1)
-          if [ -z "$GRADLEW" ]; then
-            echo "ERROR: gradlew not found"
-            exit 1
-          fi
-          PROJECT_DIR=$(dirname "$GRADLEW")
-          cd "$PROJECT_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          gradle -p project assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: raspisanie-apk
-          path: '**/build/outputs/apk/debug/*.apk'
+          path: project/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           
